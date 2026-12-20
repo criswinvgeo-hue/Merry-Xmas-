@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Tree</title>
+<style>
+  :root{
+    --bg1:#0b1f2e; --bg2:#14344a; --ink:#f6efe0; --gold:#f2c14e;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg1);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+  #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,var(--bg2),var(--bg1) 70%)}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .title{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);text-align:center;pointer-events:none}
+  .title h1{margin:0;font-size:clamp(22px,4vw,36px);font-weight:400;font-style:italic;letter-spacing:.02em}
+  .title p{margin:6px 0 0;font-size:14px;opacity:.7}
+  .creator-credit{position:fixed;left:clamp(14px,3vw,34px);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:5;padding:9px 14px;border:1px solid rgba(246,239,224,.24);border-radius:14px;background:rgba(246,239,224,.075);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 5px 22px rgba(0,0,0,.16);font-family:Georgia,serif;font-size:12px;letter-spacing:.08em;color:rgba(246,239,224,.85)}
+  .creator-credit strong{color:var(--gold);font-weight:600}
+  .bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;gap:10px}
+  button{font:inherit;font-size:14px;color:var(--ink);background:rgba(246,239,224,.1);border:1px solid rgba(246,239,224,.3);border-radius:999px;padding:9px 18px;cursor:pointer}
+  button:hover{background:rgba(246,239,224,.2)}
+  button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .social-links{
+    position:fixed;top:calc(env(safe-area-inset-top,0px) + 18px);right:clamp(14px,3vw,34px);
+    z-index:5;display:flex;gap:9px;align-items:center;
+  }
+  .social-links a{
+    width:42px;height:42px;display:grid;place-items:center;color:var(--ink);
+    text-decoration:none;border:1px solid rgba(246,239,224,.28);border-radius:14px;
+    background:rgba(246,239,224,.075);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);box-shadow:0 5px 22px rgba(0,0,0,.16);
+    transition:transform .2s ease,background .2s ease,border-color .2s ease;
+  }
+  .social-links a:hover{transform:translateY(-3px);background:rgba(246,239,224,.17);border-color:rgba(246,239,224,.55)}
+  .social-links svg{width:19px;height:19px;fill:currentColor}
+  @media(max-width:520px){
+    .creator-credit{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);font-size:10px;padding:8px 10px}
+    .social-links{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);right:14px;gap:7px}
+    .social-links a{width:38px;height:38px;border-radius:12px}
+    .title{top:calc(env(safe-area-inset-top,0px) + 18px);padding:0 130px 0 12px}
+    .title h1{font-size:clamp(20px,5vw,28px)}
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="title"><h1>Merry Christmas</h1><p>Drag to spin the tree, scroll or pinch to zoom</p></div>
+<div class="creator-credit">Created by <strong>Criswin V. Geo</strong></div>
+<nav class="social-links" aria-label="Social media links">
+  <a href="https://github.com/criswinvgeo" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.08c-3.1.67-3.76-1.31-3.76-1.31-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.76 2.1 3.56 1.6.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.05-1.15 3.05-1.15.61 1.53.23 2.67.11 2.95.72.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.11 5.52.4.35.75 1.03.75 2.08V22c0 .29.2.64.77.53A11.1 11.1 0 0 0 12 .9Z"/></svg>
+  </a>
+  <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 2.2h9.6a5 5 0 0 1 5 5v9.6a5 5 0 0 1-5 5H7.2a5 5 0 0 1-5-5V7.2a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v9.6a3 3 0 0 0 3 3h9.6a3 3 0 0 0 3-3V7.2a3 3 0 0 0-3-3H7.2Zm4.8 3a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0 2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Zm5.1-3.2a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/></svg>
+  </a>
+  <a href="https://www.linkedin.com/in/criswin-v-geo-1a49b9429/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM3.3 9h3.8v12H3.3V9Zm6.1 0H13v1.64h.05A4.05 4.05 0 0 1 16.7 8.7c3.9 0 4.62 2.57 4.62 5.91V21h-3.8v-5.67c0-1.35-.03-3.09-1.88-3.09-1.89 0-2.18 1.47-2.18 2.99V21H9.4V9Z"/></svg>
+  </a>
+</nav>
+<div class="bar">
+  <button id="spin" aria-pressed="true">Pause spin</button>
+  <button id="lights">Lights off</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(45,1,0.1,200);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  stage.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0x88aacc,0.55));
+  const key=new THREE.DirectionalLight(0xfff0d0,0.9); key.position.set(6,10,8); scene.add(key);
+  const rim=new THREE.DirectionalLight(0x6aa0ff,0.4); rim.position.set(-8,4,-6); scene.add(rim);
+
+  const tree=new THREE.Group(); scene.add(tree);
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+
+  // Trunk
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.55,1.2,16),new THREE.MeshStandardMaterial({color:0x5a3a22,roughness:.9}));
+  trunk.position.y=0.6; tree.add(trunk);
+
+  // Foliage tiers
+  const tiers=[[3.0,2.6,1.2],[2.4,2.3,2.6],[1.8,2.0,3.9],[1.2,1.8,5.1]];
+  const greens=[0x14633a,0x187a45,0x1c8a4f,0x20995a];
+  tiers.forEach((t,i)=>{
+    const m=new THREE.Mesh(new THREE.ConeGeometry(t[0],t[1],32,1),
+      new THREE.MeshStandardMaterial({color:greens[i],roughness:.8,flatShading:true}));
+    m.position.y=t[2]+t[1]/2-0.2; tree.add(m);
+  });
+  // radius of tree at height y (approx cone)
+  function radiusAt(y){
+    let r=0;
+    tiers.forEach(t=>{
+      const base=t[2]-0.2, top=base+t[1];
+      if(y>=base&&y<=top) r=Math.max(r,t[0]*(1-(y-base)/t[1]));
+    });
+    return r;
+  }
+
+  // Garland: spiral of small gold beads
+  const gold=new THREE.MeshStandardMaterial({color:0xf2c14e,metalness:.8,roughness:.25,emissive:0x3a2a00});
+  const beadGeo=new THREE.SphereGeometry(0.07,10,10);
+  const turns=5, beads=260;
+  for(let i=0;i<beads;i++){
+    const f=i/beads, y=1.3+f*4.6, r=radiusAt(y)*0.98+0.05, a=f*turns*Math.PI*2;
+    const b=new THREE.Mesh(beadGeo,gold);
+    b.position.set(Math.cos(a)*r,y,Math.sin(a)*r); tree.add(b);
+  }
+
+  // Ornaments
+  const colors=[0xd7263d,0x3a86ff,0xf2c14e,0xe8e8f0,0xff7b9c];
+  const ornGeo=new THREE.SphereGeometry(0.16,20,20);
+  for(let i=0;i<46;i++){
+    const y=rnd(1.2,5.3), r=radiusAt(y)*0.97+0.08, a=rnd(0,Math.PI*2);
+    const o=new THREE.Mesh(ornGeo,new THREE.MeshStandardMaterial({color:colors[i%colors.length],metalness:.6,roughness:.2}));
+    o.position.set(Math.cos(a)*r,y,Math.sin(a)*r); tree.add(o);
+  }
+
+  // Lights (twinkling)
+  const bulbs=[];
+  const bulbColors=[0xff5a5a,0xffd36b,0x6bd6ff,0x9dff8a];
+  for(let i=0;i<70;i++){
+    const y=rnd(1.2,5.4), r=radiusAt(y)*0.99+0.12, a=rnd(0,Math.PI*2);
+    const m=new THREE.MeshBasicMaterial({color:bulbColors[i%4]});
+    const b=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,8),m);
+    b.position.set(Math.cos(a)*r,y,Math.sin(a)*r); b.userData.ph=rnd(0,6.28); b.userData.c=bulbColors[i%4];
+    tree.add(b); bulbs.push(b);
+  }
+
+  // Star
+  const starShape=new THREE.Shape();
+  for(let i=0;i<10;i++){
+    const rad=i%2?0.22:0.5, ang=Math.PI/2+i*Math.PI/5;
+    const x=Math.cos(ang)*rad,y=Math.sin(ang)*rad;
+    i?starShape.lineTo(x,y):starShape.moveTo(x,y);
+  }
+  starShape.closePath();
+  const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.18,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2}),
+    new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0xffa600,emissiveIntensity:.9,metalness:.5,roughness:.3}));
+  star.position.set(0,6.35,-0.09); tree.add(star);
+  const starGlow=new THREE.PointLight(0xffd24a,1.2,6); starGlow.position.set(0,6.4,0.4); tree.add(starGlow);
+
+  // Gifts
+  const giftCols=[[0xc1121f,0xf2c14e],[0x2a6fdb,0xffffff],[0x2e9e5b,0xd7263d],[0x8e44ad,0xf2c14e]];
+  const gifts=[[1.9,0.4,1.3,0.8],[-2.1,0.35,0.9,0.7],[0.6,0.3,2.3,0.6],[-1.2,0.3,-2.1,0.9],[2.3,0.3,-1.1,0.6],[-0.4,0.25,-2.8,0.5]];
+  gifts.forEach((g,i)=>{
+    const [bx,by,bz,s]=g, c=giftCols[i%giftCols.length];
+    const grp=new THREE.Group();
+    const box=new THREE.Mesh(new THREE.BoxGeometry(s,s*.8,s),new THREE.MeshStandardMaterial({color:c[0],roughness:.5}));
+    const rm=new THREE.MeshStandardMaterial({color:c[1],roughness:.4,metalness:.3});
+    const r1=new THREE.Mesh(new THREE.BoxGeometry(s*1.02,s*.8,s*.14),rm);
+    const r2=new THREE.Mesh(new THREE.BoxGeometry(s*.14,s*.8,s*1.02),rm);
+    const bow=new THREE.Mesh(new THREE.TorusKnotGeometry(s*.1,s*.035,40,8),rm); bow.position.y=s*.5;
+    grp.add(box,r1,r2,bow);
+    grp.position.set(bx,s*.4,bz); grp.rotation.y=i*0.9; tree.add(grp);
+  });
+
+  // Ground
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(6,48),new THREE.MeshStandardMaterial({color:0xeaf2f8,roughness:1}));
+  ground.rotation.x=-Math.PI/2; ground.position.y=-0.01; scene.add(ground);
+
+  // Snow
+  const N=1400, pos=new Float32Array(N*3), vel=new Float32Array(N*2);
+  for(let i=0;i<N;i++){
+    pos[i*3]=rnd(-12,12); pos[i*3+1]=rnd(0,14); pos[i*3+2]=rnd(-12,12);
+    vel[i*2]=rnd(.6,1.6); vel[i*2+1]=rnd(0,6.28);
+  }
+  const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.11,transparent:true,opacity:.9,depthWrite:false}));
+  scene.add(snow);
+
+  // Controls: drag to rotate, wheel/pinch to zoom
+  let rotY=0, velY=0, spinning=true, dragging=false, lastX=0, lastY=0, pitch=0.25, dist=17;
+  const el=renderer.domElement, pts=new Map(); let pinch=0;
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);dragging=true;lastX=e.clientX;lastY=e.clientY;velY=0;});
+  el.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId))return; pts.set(e.pointerId,e);
+    if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)dist=Math.min(28,Math.max(9,dist*(pinch/d)));pinch=d;return;}
+    const dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
+    rotY+=dx*0.01; velY=dx*0.01; pitch=Math.min(.9,Math.max(-.1,pitch+dy*0.004));
+  });
+  const up=e=>{pts.delete(e.pointerId);pinch=0;if(!pts.size)dragging=false;};
+  el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(28,Math.max(9,dist+e.deltaY*0.01));},{passive:false});
+
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce) spinning=false;
+  const spinBtn=document.getElementById('spin'), lightBtn=document.getElementById('lights');
+  spinBtn.textContent=spinning?'Pause spin':'Resume spin';
+  spinBtn.onclick=()=>{spinning=!spinning;spinBtn.textContent=spinning?'Pause spin':'Resume spin';spinBtn.setAttribute('aria-pressed',spinning);};
+  let lightsOn=true;
+  lightBtn.onclick=()=>{lightsOn=!lightsOn;lightBtn.textContent=lightsOn?'Lights off':'Lights on';};
+
+  function resize(){
+    const w=stage.clientWidth,h=stage.clientHeight;
+    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  }
+  addEventListener('resize',resize); resize();
+
+  const clock=new THREE.Clock();
+  function frame(){
+    const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+    if(!dragging){ if(spinning) rotY+=dt*0.5; rotY+=velY; velY*=0.94; }
+    tree.rotation.y=rotY;
+    camera.position.set(0,3.4+pitch*dist*0.6,dist*Math.cos(pitch*.4));
+    camera.lookAt(0,3.1,0);
+    star.rotation.y=Math.sin(t*1.5)*.3;
+    starGlow.intensity=lightsOn?1+Math.sin(t*3)*.3:0;
+    bulbs.forEach(b=>{
+      const k=lightsOn?.45+.55*Math.max(0,Math.sin(t*2.2+b.userData.ph)):.08;
+      b.material.color.setHex(b.userData.c).multiplyScalar(k);
+    });
+    const p=sg.attributes.position.array;
+    for(let i=0;i<N;i++){
+      p[i*3+1]-=vel[i*2]*dt*(reduce?.3:1);
+      p[i*3]+=Math.sin(t*.7+vel[i*2+1])*dt*.3;
+      if(p[i*3+1]<0){p[i*3+1]=14;p[i*3]=rnd(-12,12);p[i*3+2]=rnd(-12,12);}
+    }
+    sg.attributes.position.needsUpdate=true;
+    renderer.render(scene,camera); requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>
